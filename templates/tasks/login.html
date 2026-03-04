@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — TaskFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg:          #050810;
+            --card:        #0c1120;
+            --surface:     #131929;
+            --border:      rgba(255,255,255,0.06);
+            --primary:     #7c3aed;
+            --primary-l:   #a78bfa;
+            --accent:      #06b6d4;
+            --success:     #10b981;
+            --danger:      #ef4444;
+            --text:        #e2e8f0;
+            --muted:       #94a3b8;
+            --dim:         #475569;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* ── LEFT PANEL ── */
+        .left-panel {
+            width: 48%;
+            background: linear-gradient(145deg, #080b18 0%, #0e1428 50%, #0a1220 100%);
+            border-right: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            padding: 3rem;
+            position: relative; overflow: hidden;
+        }
+        .left-panel::before {
+            content: '';
+            position: absolute;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(124,58,237,0.18) 0%, transparent 65%);
+            top: -150px; left: -150px;
+            pointer-events: none;
+        }
+        .left-panel::after {
+            content: '';
+            position: absolute;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(6,182,212,0.1) 0%, transparent 65%);
+            bottom: -100px; right: -60px;
+            pointer-events: none;
+        }
+        .panel-inner { position: relative; z-index: 2; max-width: 400px; }
+        .app-logo {
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 3rem;
+        }
+        .logo-icon {
+            width: 52px; height: 52px;
+            background: linear-gradient(135deg, var(--primary), #4f46e5);
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; color: #fff;
+            box-shadow: 0 8px 32px rgba(124,58,237,0.45);
+        }
+        .logo-name { font-size: 1.6rem; font-weight: 800; color: var(--text); }
+        .logo-name span { color: var(--primary-l); }
+        .panel-heading {
+            font-size: 2.4rem; font-weight: 800;
+            color: var(--text); line-height: 1.15; margin-bottom: 1rem;
+        }
+        .panel-heading span {
+            background: linear-gradient(135deg, var(--primary-l), var(--accent));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .panel-sub { color: var(--muted); font-size: 0.95rem; line-height: 1.7; margin-bottom: 2.5rem; }
+        .feature-list { display: flex; flex-direction: column; gap: 1rem; }
+        .feat {
+            display: flex; align-items: center; gap: 12px;
+            font-size: 0.875rem; color: var(--muted);
+        }
+        .feat-icon {
+            width: 36px; height: 36px; flex-shrink: 0;
+            background: rgba(124,58,237,0.12);
+            border: 1px solid rgba(124,58,237,0.2);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--primary-l); font-size: 0.85rem;
+        }
+
+        /* ── RIGHT FORM ── */
+        .right-panel {
+            flex: 1; display: flex;
+            align-items: center; justify-content: center;
+            padding: 2rem;
+            background: var(--bg);
+            background-image: radial-gradient(ellipse 55% 45% at 75% 15%, rgba(124,58,237,0.07) 0%, transparent 60%);
+        }
+        .form-card { width: 100%; max-width: 420px; }
+        .form-header { text-align: center; margin-bottom: 2rem; }
+        .form-icon {
+            width: 56px; height: 56px; margin: 0 auto 1.2rem;
+            background: linear-gradient(135deg, rgba(124,58,237,0.18), rgba(79,70,229,0.12));
+            border: 1px solid rgba(124,58,237,0.28);
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; color: var(--primary-l);
+        }
+        .form-header h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 0.35rem; }
+        .form-header p { color: var(--dim); font-size: 0.875rem; }
+
+        /* ── ALERT ── */
+        .alert {
+            padding: 0.85rem 1rem; border-radius: 10px;
+            font-size: 0.875rem; display: flex; align-items: center; gap: 9px;
+            margin-bottom: 1.5rem;
+        }
+        .alert-error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.22); color: #fca5a5; }
+
+        /* ── FIELDS ── */
+        .field { margin-bottom: 1.2rem; }
+        .field label {
+            display: block; margin-bottom: 0.5rem;
+            font-size: 0.78rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            color: var(--muted);
+        }
+        .field label i { color: var(--primary); margin-right: 5px; }
+        .input-wrap { position: relative; }
+        .field input {
+            width: 100%;
+            background: rgba(255,255,255,0.035);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.78rem 2.8rem 0.78rem 1rem;
+            color: var(--text); font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            outline: none; transition: all 0.22s;
+        }
+        .field input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(124,58,237,0.18);
+            background: rgba(124,58,237,0.04);
+        }
+        .field input::placeholder { color: rgba(148,163,184,0.38); }
+        .eye { position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; color: var(--dim); cursor: pointer;
+            padding: 4px; transition: color 0.2s; font-size: 0.85rem; }
+        .eye:hover { color: var(--primary-l); }
+
+        /* ── BUTTON ── */
+        .btn-primary {
+            width: 100%; padding: 0.88rem 1.5rem;
+            background: linear-gradient(135deg, var(--primary) 0%, #4f46e5 100%);
+            border: none; border-radius: 10px;
+            color: #fff; font-family: 'Inter', sans-serif;
+            font-size: 0.92rem; font-weight: 700;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+            transition: all 0.22s;
+            box-shadow: 0 4px 22px rgba(124,58,237,0.38);
+            margin-top: 1.5rem;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(124,58,237,0.5); }
+        .btn-primary:active { transform: scale(0.98); }
+
+        /* ── FOOTER ── */
+        .form-footer { text-align: center; margin-top: 1.75rem; color: var(--dim); font-size: 0.875rem; }
+        .form-footer a { color: var(--primary-l); text-decoration: none; font-weight: 600; transition: color 0.2s; }
+        .form-footer a:hover { color: var(--text); }
+
+        @media (max-width: 768px) { .left-panel { display: none; } }
+    </style>
+</head>
+<body>
+
+<div class="left-panel">
+    <div class="panel-inner">
+        <div class="app-logo">
+            <div class="logo-icon"><i class="fas fa-check-double"></i></div>
+            <div class="logo-name">Task<span>Flow</span></div>
+        </div>
+        <h2 class="panel-heading">Manage tasks<br><span>beautifully.</span></h2>
+        <p class="panel-sub">Stay on top of your work with TaskFlow — a smart, minimal task manager built for focus and flow.</p>
+        <div class="feature-list">
+            <div class="feat"><div class="feat-icon"><i class="fas fa-bolt"></i></div>Instant task creation & updates</div>
+            <div class="feat"><div class="feat-icon"><i class="fas fa-layer-group"></i></div>Organize by priority & status</div>
+            <div class="feat"><div class="feat-icon"><i class="fas fa-chart-simple"></i></div>Live stats at a glance</div>
+            <div class="feat"><div class="feat-icon"><i class="fas fa-shield-halved"></i></div>Secure, private workspace</div>
+        </div>
+    </div>
+</div>
+
+<div class="right-panel">
+    <div class="form-card">
+        <div class="form-header">
+            <div class="form-icon"><i class="fas fa-right-to-bracket"></i></div>
+            <h1>Welcome back</h1>
+            <p>Sign in to your TaskFlow workspace</p>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-error"><i class="fas fa-circle-exclamation"></i> {{ error }}</div>
+        {% endif %}
+
+        <form method="POST" novalidate>
+            {% csrf_token %}
+            <div class="field">
+                <label for="username"><i class="fas fa-user"></i> Username</label>
+                <div class="input-wrap">
+                    <input type="text" id="username" name="username" placeholder="Enter your username" required autocomplete="username">
+                </div>
+            </div>
+            <div class="field">
+                <label for="password"><i class="fas fa-lock"></i> Password</label>
+                <div class="input-wrap">
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+                    <button type="button" class="eye" onclick="toggleEye('password',this)"><i class="fas fa-eye"></i></button>
+                </div>
+            </div>
+            <button type="submit" class="btn-primary">
+                <i class="fas fa-arrow-right-to-bracket"></i> Sign In
+            </button>
+        </form>
+
+        <div class="form-footer">
+            No account? <a href="{% url 'register' %}">Create one <i class="fas fa-arrow-right" style="font-size:0.7rem;"></i></a>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleEye(id, btn) {
+    const el = document.getElementById(id);
+    const ic = btn.querySelector('i');
+    el.type = el.type === 'password' ? 'text' : 'password';
+    ic.className = el.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+}
+</script>
+</body>
+</html>
